@@ -83,7 +83,10 @@ function nodeHttpsStreamAdapter(config) {
         ) {
           flatHeaders["Referer"] = "https://embed.vidrift.in/";
           flatHeaders["Origin"] = "https://embed.vidrift.in";
-        } else if (hostLower.includes("vidly") || hostLower.includes("rousav")) {
+        } else if (
+          hostLower.includes("vidly") ||
+          hostLower.includes("rousav")
+        ) {
           flatHeaders["Referer"] = "https://vidly.pro/";
           flatHeaders["Origin"] = "https://vidly.pro";
         } else if (hostLower.includes("vidbolt")) {
@@ -168,7 +171,7 @@ function nodeHttpsStreamAdapter(config) {
               nextHost.includes("recaptcha")
             ) {
               const err = new Error(
-                `Request rejected by upstream redirecting to ${nextHost}`
+                `Request rejected by upstream redirecting to ${nextHost}`,
               );
               err.status = 403;
               err.isAxiosError = true;
@@ -195,7 +198,7 @@ function nodeHttpsStreamAdapter(config) {
                 : statusCode >= 200 && statusCode < 300;
             if (!isValid) {
               const err = new Error(
-                `Request failed with status code ${statusCode}`
+                `Request failed with status code ${statusCode}`,
               );
               err.config = config;
               err.request = req;
@@ -277,72 +280,75 @@ function installStreamProxyInterceptor() {
 
   if (global.__strawverseStreamInterceptorId !== undefined) {
     try {
-      global.axios.interceptors.request.eject(global.__strawverseStreamInterceptorId);
+      global.axios.interceptors.request.eject(
+        global.__strawverseStreamInterceptorId,
+      );
     } catch (_) {}
   }
 
-  global.__strawverseStreamInterceptorId = global.axios.interceptors.request.use(
-    (config) => {
-      try {
-        const urlStr = String(config.url || "").toLowerCase();
-        const isMediaStream =
-          config.responseType === "stream" ||
-          urlStr.includes(".m3u8") ||
-          urlStr.includes(".ts") ||
-          urlStr.includes(".m4s") ||
-          urlStr.includes(".mp4") ||
-          urlStr.includes("#video.mp4") ||
-          urlStr.includes("gothamnet") ||
-          urlStr.includes("uprising") ||
-          urlStr.includes("furiosamedia") ||
-          urlStr.includes("/range/") ||
-          urlStr.includes("playdrive") ||
-          urlStr.includes("play4u") ||
-          urlStr.includes("hdstream") ||
-          urlStr.includes("streamwish") ||
-          urlStr.includes("streamtape") ||
-          urlStr.includes("mixdrop") ||
-          urlStr.includes("filelions") ||
-          urlStr.includes("vidbasic") ||
-          urlStr.includes("vidmoly") ||
-          urlStr.includes("sssrr.org") ||
-          urlStr.includes("abyss") ||
-          urlStr.includes("nekomux") ||
-          urlStr.includes("flixcloud") ||
-          urlStr.includes("rundowncdn") ||
-          urlStr.includes("fetch9") ||
-          urlStr.includes("r2.1hanime.com") ||
-          urlStr.includes("htstreaming.com") ||
-          urlStr.includes("nhplayer.com") ||
-          urlStr.includes("vidrift") ||
-          urlStr.includes("hakunaymatata") ||
-          urlStr.includes("rousav") ||
-          urlStr.includes("vidbolt") ||
-          urlStr.includes("cinezo") ||
-          urlStr.includes("vidy") ||
-          urlStr.includes("lightspeed") ||
-          urlStr.includes("vidly");
+  global.__strawverseStreamInterceptorId =
+    global.axios.interceptors.request.use(
+      (config) => {
+        try {
+          const urlStr = String(config.url || "").toLowerCase();
+          const isMediaStream =
+            config.responseType === "stream" ||
+            urlStr.includes(".m3u8") ||
+            urlStr.includes(".ts") ||
+            urlStr.includes(".m4s") ||
+            urlStr.includes(".mp4") ||
+            urlStr.includes("#video.mp4") ||
+            urlStr.includes("gothamnet") ||
+            urlStr.includes("uprising") ||
+            urlStr.includes("furiosamedia") ||
+            urlStr.includes("/range/") ||
+            urlStr.includes("playdrive") ||
+            urlStr.includes("play4u") ||
+            urlStr.includes("hdstream") ||
+            urlStr.includes("streamwish") ||
+            urlStr.includes("streamtape") ||
+            urlStr.includes("mixdrop") ||
+            urlStr.includes("filelions") ||
+            urlStr.includes("vidbasic") ||
+            urlStr.includes("vidmoly") ||
+            urlStr.includes("sssrr.org") ||
+            urlStr.includes("abyss") ||
+            urlStr.includes("nekomux") ||
+            urlStr.includes("flixcloud") ||
+            urlStr.includes("rundowncdn") ||
+            urlStr.includes("fetch9") ||
+            urlStr.includes("r2.1hanime.com") ||
+            urlStr.includes("htstreaming.com") ||
+            urlStr.includes("nhplayer.com") ||
+            urlStr.includes("vidrift") ||
+            urlStr.includes("hakunaymatata") ||
+            urlStr.includes("rousav") ||
+            urlStr.includes("vidbolt") ||
+            urlStr.includes("cinezo") ||
+            urlStr.includes("vidy") ||
+            urlStr.includes("lightspeed") ||
+            urlStr.includes("vidly");
 
-        const isTarget =
-          isMediaStream ||
-          urlStr.includes("bingr.one") ||
-          urlStr.includes("bingr.st") ||
-          urlStr.includes("bingr.fans") ||
-          urlStr.includes("vidrift.in");
+          const isTarget =
+            isMediaStream ||
+            urlStr.includes("bingr.one") ||
+            urlStr.includes("bingr.st") ||
+            urlStr.includes("bingr.fans") ||
+            urlStr.includes("vidrift.in");
 
-        if (isTarget) {
-          config.strawverseDirectHttp = true;
-          config._forceNativeBridge = false;
+          if (isTarget) {
+            config.strawverseDirectHttp = true;
+            config._forceNativeBridge = false;
 
-          if (isMediaStream) {
-            config.adapter = nodeHttpsStreamAdapter;
+            if (isMediaStream) {
+              config.adapter = nodeHttpsStreamAdapter;
+            }
           }
-        }
-      } catch (_) {}
-      return config;
-    },
-    (err) => Promise.reject(err)
-  );
+        } catch (_) {}
+        return config;
+      },
+      (err) => Promise.reject(err),
+    );
 }
 
 try {
@@ -372,7 +378,16 @@ const imageBase = "https://image.tmdb.org/t/p";
 // Declarative header rules for Bingr and media hosts
 const headerRules = [
   {
-    match: ["bingr", "vidrift", "rousav", "hakunaymatata", "vidly", "vidbolt", "cinezo", "vidy"],
+    match: [
+      "bingr",
+      "vidrift",
+      "rousav",
+      "hakunaymatata",
+      "vidly",
+      "vidbolt",
+      "cinezo",
+      "vidy",
+    ],
     headers: {
       Referer: "https://bingr.one/",
       Origin: "https://bingr.one",
@@ -384,14 +399,14 @@ const headerRules = [
 
 const subrequestHeaders = [
   {
-    match: ["vidrift", "rousav", "hakunaymatata"],
+    match: ["vidrift", "hakunaymatata"],
     headers: {
       Referer: "https://embed.vidrift.in/",
       Origin: "https://embed.vidrift.in",
     },
   },
   {
-    match: ["vidly"],
+    match: ["vidly", "rousav"],
     headers: {
       Referer: "https://vidly.pro/",
       Origin: "https://vidly.pro",
@@ -416,8 +431,8 @@ const _global =
   typeof globalThis !== "undefined"
     ? globalThis
     : typeof global !== "undefined"
-    ? global
-    : {};
+      ? global
+      : {};
 
 // Resilient HTTP GET helper
 async function httpGet(url, options = {}) {
@@ -426,7 +441,11 @@ async function httpGet(url, options = {}) {
       return await _global.axios.get(url, options);
     } catch (err) {
       if (err.response) {
-        return { data: err.response.data, status: err.response.status, headers: err.response.headers };
+        return {
+          data: err.response.data,
+          status: err.response.status,
+          headers: err.response.headers,
+        };
       }
       throw err;
     }
@@ -509,13 +528,21 @@ async function getFastestApiBase() {
  */
 async function SearchAnime(query, filters = {}) {
   const page = normalizePage(filters);
-  const cleanQuery = typeof query === "string" ? query.trim() : String(query || "");
+  const cleanQuery =
+    typeof query === "string" ? query.trim() : String(query || "");
 
   if (!cleanQuery) {
     if (typeof fetchRecentEpisodes === "function") {
       return fetchRecentEpisodes(page);
     }
-    return { currentPage: 1, current_page: 1, page: 1, hasNextPage: false, totalPages: 1, results: [] };
+    return {
+      currentPage: 1,
+      current_page: 1,
+      page: 1,
+      hasNextPage: false,
+      totalPages: 1,
+      results: [],
+    };
   }
 
   try {
@@ -526,12 +553,19 @@ async function SearchAnime(query, filters = {}) {
       timeout: 8000,
     });
 
-    if (res && res.status === 200 && res.data && Array.isArray(res.data.results)) {
+    if (
+      res &&
+      res.status === 200 &&
+      res.data &&
+      Array.isArray(res.data.results)
+    ) {
       const results = res.data.results
         .filter((item) => item.type === "movie" || item.type === "tv")
         .map((item) => {
           const type = item.type || "movie";
-          const image = item.poster || (item.backdrop ? `${imageBase}/w500${item.backdrop}` : null);
+          const image =
+            item.poster ||
+            (item.backdrop ? `${imageBase}/w500${item.backdrop}` : null);
           return {
             id: `${type}:${item.id}`,
             title: item.title || "Unknown Title",
@@ -554,13 +588,16 @@ async function SearchAnime(query, filters = {}) {
       };
     }
   } catch (apiErr) {
-    console.warn("Bingr API search warning, checking fallback:", apiErr.message);
+    console.warn(
+      "Bingr API search warning, checking fallback:",
+      apiErr.message,
+    );
   }
 
   // Resilient fallback to TMDB search catalog
   try {
     const fallbackUrl = `${tmdbBase}/search/multi?query=${encodeURIComponent(
-      cleanQuery
+      cleanQuery,
     )}&page=${page}&include_adult=false&api_key=${tmdbApiKey}`;
     const res = await httpGet(fallbackUrl, {
       headers: { Referer: "https://bingr.one/" },
@@ -574,7 +611,9 @@ async function SearchAnime(query, filters = {}) {
         const title = isMovie ? item.title : item.name;
         const releaseDate = isMovie ? item.release_date : item.first_air_date;
         const year = releaseDate ? releaseDate.split("-")[0] : "";
-        const image = item.poster_path ? `${imageBase}/w500${item.poster_path}` : null;
+        const image = item.poster_path
+          ? `${imageBase}/w500${item.poster_path}`
+          : null;
 
         return {
           id: `${item.media_type}:${item.id}`,
@@ -622,12 +661,19 @@ async function fetchRecentEpisodes(filters = {}) {
       timeout: 8000,
     });
 
-    if (res && res.status === 200 && res.data && Array.isArray(res.data.results)) {
+    if (
+      res &&
+      res.status === 200 &&
+      res.data &&
+      Array.isArray(res.data.results)
+    ) {
       const results = res.data.results
         .filter((item) => item.type === "movie" || item.type === "tv")
         .map((item) => {
           const type = item.type || "movie";
-          const image = item.poster || (item.backdrop ? `${imageBase}/w500${item.backdrop}` : null);
+          const image =
+            item.poster ||
+            (item.backdrop ? `${imageBase}/w500${item.backdrop}` : null);
           return {
             id: `${type}:${item.id}`,
             title: item.title || "Unknown Title",
@@ -665,7 +711,9 @@ async function fetchRecentEpisodes(filters = {}) {
       .map((item) => {
         const isMovie = item.media_type === "movie";
         const title = isMovie ? item.title : item.name;
-        const image = item.poster_path ? `${imageBase}/w500${item.poster_path}` : null;
+        const image = item.poster_path
+          ? `${imageBase}/w500${item.poster_path}`
+          : null;
         return {
           id: `${item.media_type || "movie"}:${item.id}`,
           title: title || "Unknown Title",
@@ -738,12 +786,20 @@ async function AnimeInfo(id) {
           const totalEps = seasonObj.episodes || 1;
 
           try {
-            const epRes = await httpGet(`${apiBase}/episodes/${tmdbId}/${seasonNum}`, {
-              headers: { Referer: "https://bingr.one/" },
-              timeout: 6000,
-            });
+            const epRes = await httpGet(
+              `${apiBase}/episodes/${tmdbId}/${seasonNum}`,
+              {
+                headers: { Referer: "https://bingr.one/" },
+                timeout: 6000,
+              },
+            );
 
-            if (epRes && epRes.status === 200 && epRes.data && Array.isArray(epRes.data.episodes)) {
+            if (
+              epRes &&
+              epRes.status === 200 &&
+              epRes.data &&
+              Array.isArray(epRes.data.episodes)
+            ) {
               for (const ep of epRes.data.episodes) {
                 const epNum = ep.episode || 1;
                 episodes.push({
@@ -751,7 +807,9 @@ async function AnimeInfo(id) {
                   number: epNum,
                   season: seasonNum,
                   episode: epNum,
-                  title: ep.title ? `S${seasonNum} E${epNum} - ${ep.title}` : `Season ${seasonNum} Episode ${epNum}`,
+                  title: ep.title
+                    ? `S${seasonNum} E${epNum} - ${ep.title}`
+                    : `Season ${seasonNum} Episode ${epNum}`,
                 });
               }
             } else {
@@ -784,6 +842,7 @@ async function AnimeInfo(id) {
         id: `${type}:${tmdbId}`,
         dataId: `${type}:${tmdbId}`,
         title,
+        type: type === "tv" ? "TV" : "Movie",
         image: poster,
         description,
         genres,
@@ -793,7 +852,10 @@ async function AnimeInfo(id) {
       };
     }
   } catch (apiErr) {
-    console.warn("Bingr details API notice, using TMDB fallback:", apiErr.message);
+    console.warn(
+      "Bingr details API notice, using TMDB fallback:",
+      apiErr.message,
+    );
   }
 
   // Fallback to TMDB details
@@ -811,8 +873,8 @@ async function AnimeInfo(id) {
   const poster = data.poster_path
     ? `${imageBase}/w500${data.poster_path}`
     : data.backdrop_path
-    ? `${imageBase}/original${data.backdrop_path}`
-    : null;
+      ? `${imageBase}/original${data.backdrop_path}`
+      : null;
 
   const episodes = [];
   if (type === "movie") {
@@ -842,6 +904,7 @@ async function AnimeInfo(id) {
     id: `${type}:${tmdbId}`,
     dataId: `${type}:${tmdbId}`,
     title: title || "Unknown Title",
+    type: type === "tv" ? "TV" : "Movie",
     image: poster,
     description: data.overview || "",
     genres: (data.genres || []).map((g) => g.name),
@@ -937,14 +1000,18 @@ async function fetchEpisodeSources(episodeId, category = null) {
     const html = typeof vidriftRes.data === "string" ? vidriftRes.data : "";
     if (html) {
       // Find Orion master m3u8 playlists
-      const orionMatches = html.match(/\/api\/orion\/[a-f0-9]+\/master\.m3u8/g) || [];
+      const orionMatches =
+        html.match(/\/api\/orion\/[a-f0-9]+\/master\.m3u8/g) || [];
       const uniqueOrion = [...new Set(orionMatches)];
 
       for (let i = 0; i < uniqueOrion.length; i++) {
         const streamPath = uniqueOrion[i];
         const streamUrl = `https://embed.vidrift.in${streamPath}`;
         sources.push({
-          name: i === 0 ? "Bingr Orion (Fast HLS 1080p)" : `Bingr Orion Backup ${i} (HLS)`,
+          name:
+            i === 0
+              ? "Bingr Orion (Fast HLS 1080p)"
+              : `Bingr Orion Backup ${i} (HLS)`,
           quality: "1080p / 720p (HLS)",
           url: streamUrl,
           isM3U8: true,
@@ -963,7 +1030,9 @@ async function fetchEpisodeSources(episodeId, category = null) {
           if (Array.isArray(parsedSubs)) {
             for (const s of parsedSubs) {
               if (s.url) {
-                const subUrl = s.url.startsWith("http") ? s.url : `https://embed.vidrift.in${s.url}`;
+                const subUrl = s.url.startsWith("http")
+                  ? s.url
+                  : `https://embed.vidrift.in${s.url}`;
                 subtitles.push({
                   url: subUrl,
                   lang: s.label || s.lang || "English",
@@ -992,8 +1061,11 @@ async function fetchEpisodeSources(episodeId, category = null) {
 
     const vidlyHtml = typeof vidlyRes.data === "string" ? vidlyRes.data : "";
     if (vidlyHtml) {
-      const vidlyM3u8 = vidlyHtml.match(/https?:\/\/[a-zA-Z0-9.\-/_]+\.m3u8/g) || [];
-      const uniqueVidly = [...new Set(vidlyM3u8)].filter((u) => !u.includes("dash-hls-bridge"));
+      const vidlyM3u8 =
+        vidlyHtml.match(/https?:\/\/[a-zA-Z0-9.\-/_]+\.m3u8/g) || [];
+      const uniqueVidly = [...new Set(vidlyM3u8)].filter(
+        (u) => !u.includes("dash-hls-bridge"),
+      );
 
       for (const m3u8Url of uniqueVidly) {
         if (!sources.some((s) => s.url === m3u8Url)) {
@@ -1014,46 +1086,12 @@ async function fetchEpisodeSources(episodeId, category = null) {
     console.warn("Vidly stream extraction notice:", vidlyErr.message);
   }
 
-  // 3. Fallback Partner Streaming Players
-  const partnerServers = [
-    {
-      id: "vidbolt",
-      name: "Bingr Vidbolt",
-      url: type === "tv" ? `https://vidbolt.xyz/tv/${tmdbId}/${season}/${episode}` : `https://vidbolt.xyz/movie/${tmdbId}`,
-    },
-    {
-      id: "cinezo",
-      name: "Bingr Cinezo",
-      url: type === "tv" ? `https://player.cinezo.live/embed/tv/${tmdbId}/${season}/${episode}` : `https://player.cinezo.live/embed/movie/${tmdbId}`,
-    },
-    {
-      id: "vidy",
-      name: "Bingr Vidy",
-      url: type === "tv" ? `https://www.vidy.st/tv/${tmdbId}/${season}/${episode}` : `https://www.vidy.st/movie/${tmdbId}`,
-    },
-  ];
-
-  for (const server of partnerServers) {
-    if (!sources.some((s) => s.url === server.url)) {
-      sources.push({
-        name: server.name,
-        quality: "1080p / 720p (Stream)",
-        url: server.url,
-        isM3U8: false,
-        headers: {
-          Referer: "https://bingr.one/",
-          Origin: "https://bingr.one",
-        },
-      });
-    }
-  }
-
   return { sources, subtitles };
 }
 
 module.exports = {
   name: "bingr",
-  version: "1.0.4",
+  version: "1.0.5",
   baseUrl: primaryBaseUrl,
   headerRules,
   subrequestHeaders,

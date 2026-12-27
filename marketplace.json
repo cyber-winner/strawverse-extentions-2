@@ -19,7 +19,7 @@
   "movies-tvshows": [
     {
       "name": "bingr",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "description": "Multi-mirror movie and TV streaming across Bingr domains with high-speed HLS playback.",
       "MinAppVersion": "12.0.2",
       "disabled": false
