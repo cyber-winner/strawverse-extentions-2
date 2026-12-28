@@ -89,7 +89,8 @@ const STATIC_HOST_REFERER_RULES = [
       h.endsWith(".r2.dev") ||
       h.endsWith(".r2.cloudflarestorage.com") ||
       h.endsWith(".workers.dev") ||
-      h.endsWith(".googleusercontent.com"),
+      h.endsWith(".googleusercontent.com") ||
+      h.includes("pixeldrain."),
     headers: {},
   },
   {
@@ -194,6 +195,7 @@ const MEDIA_URL_TOKENS = [
   "hblinks.",
   "greenmotors.",
   "gamerxyt.com",
+  "pixeldrain.",
   "vidaraa.",
   "vjobaio.",
   "97bf1.com",
@@ -1064,6 +1066,8 @@ const bypassDomains = [
   "r2.dev",
   "r2.cloudflarestorage.com",
   "workers.dev",
+  "pixeldrain.dev",
+  "pixeldrain.com",
   "vidaraa.cc",
   "vjobaio.com",
   "97bf1.com",
@@ -2247,8 +2251,16 @@ async function resolveHubCloud(hubcloudUrl, qualityHint = "", referer = null) {
     let gxUrl =
       html.match(/https?:\/\/[^"'\s<>]+\/hubcloud\.php[^"'\s<>]+/)?.[0] ||
       $('a[href*="hubcloud.php"]').first().attr("href") ||
+      $('a#download[href*="?t="]').first().attr("href") ||
+      $('a[href*="?t="]')
+        .filter((_, a) => /generate\s+direct/i.test($(a).text()))
+        .first()
+        .attr("href") ||
       null;
     if (!gxUrl) return null;
+    try {
+      gxUrl = new URL(gxUrl, hubcloudUrl).toString();
+    } catch (_) {}
 
     const gxRes = await httpGet(gxUrl, {
       headers: { Referer: hubcloudUrl },
@@ -3279,7 +3291,8 @@ function getHeaders(targetUrl) {
       u.hostname.endsWith(".r2.dev") ||
       u.hostname.endsWith(".r2.cloudflarestorage.com") ||
       u.hostname.endsWith(".workers.dev") ||
-      u.hostname.endsWith(".googleusercontent.com")
+      u.hostname.endsWith(".googleusercontent.com") ||
+      u.hostname.includes("pixeldrain.")
     ) {
       return {
         "User-Agent": DEFAULT_CHROME_UA,
@@ -3295,7 +3308,7 @@ function getHeaders(targetUrl) {
 
 module.exports = {
   name: "hdhub4u",
-  version: "1.0.14",
+  version: "1.0.15",
   get baseUrl() {
     return baseUrl;
   },
